@@ -8,7 +8,6 @@
     :root {
       --bg: #0b0e11;
       --panel: #151b24;
-      --panel-2: #1e293b;
       --border: #2a3342;
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -38,377 +37,312 @@
 
     button {
       font-family: inherit;
+      border: 0;
+      outline: 0;
       cursor: pointer;
       touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      border: none;
-      outline: none;
     }
 
     .screen {
       display: none;
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
       flex-direction: column;
-      pointer-events: none;
+      overflow: hidden;
     }
 
     .screen.active {
       display: flex;
-      pointer-events: auto;
-      z-index: 20;
-    }
-
-    /* ================= ЛОББИ ================= */
-    #screen-lobby {
-      background: radial-gradient(circle at top, #1f2735 0%, #0b0e11 75%);
+      z-index: 10;
     }
 
     .topbar {
-      height: 44px;
-      flex-shrink: 0;
+      height: 46px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 10px;
+      padding: 0 12px;
       background: #10151d;
       border-bottom: 1px solid var(--border);
       gap: 8px;
     }
 
-    .profile {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .avatar {
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
-      background: rgba(245, 158, 11, 0.2);
-      border: 1px solid var(--amber);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-    }
-
-    .profile-info { line-height: 1.1; }
-    .profile-label { font-size: 9px; color: var(--muted); font-weight: 700; letter-spacing: 0.05em; }
-    .profile-stats { font-size: 12px; font-weight: 900; display: flex; align-items: center; gap: 5px; }
-    .xp-badge { font-size: 10px; background: var(--panel-2); color: #fbbf24; padding: 1px 5px; border-radius: 4px; }
-
-    .top-right { display: flex; align-items: center; gap: 6px; }
-
-    .cash-box {
-      background: #0b0e11;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 2px 8px;
-      text-align: right;
-      line-height: 1.1;
-    }
-
-    .cash-label { font-size: 8px; color: var(--muted); font-weight: 700; }
-    .cash-val { font-size: 13px; font-weight: 900; color: #34d399; }
-
-    .icon-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 7px;
-      background: var(--panel-2);
-      border: 1px solid #334155;
-      color: #fff;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .icon-btn:active { transform: scale(0.92); }
-
     .tabs {
-      height: 36px;
-      flex-shrink: 0;
       display: flex;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 6px 12px;
       background: #0d1117;
-      border-bottom: 1px solid var(--panel-2);
+      border-bottom: 1px solid #1e293b;
     }
 
     .tab-btn {
       flex: 1;
-      border-radius: 7px;
+      padding: 8px;
+      border-radius: 8px;
       background: #1a2230;
-      border: 1px solid var(--border);
       color: #cbd5e1;
-      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.04em;
+      font-size: 12px;
     }
 
     .tab-btn.active {
-      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
-      color: #0b0e11;
-      border-color: #fde68a;
-    }
-
-    .tab-panel {
-      display: none;
-      flex: 1;
-      min-height: 0;
-      padding: 8px 10px;
-      overflow: hidden;
-    }
-
-    .tab-panel.active {
-      display: flex;
-      flex-direction: column;
-    }
-
-    #panel-deploy {
-      justify-content: center;
-      align-items: center;
-    }
-
-    .deploy-wrap {
-      width: 100%;
-      max-width: 680px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .eq-strip {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 11px;
-    }
-
-    .map-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .map-card {
-      background: var(--panel);
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
-      text-align: left;
-      color: var(--text);
-    }
-
-    .map-card.selected {
-      border-color: var(--amber);
-      background: rgba(245, 158, 11, 0.14);
-    }
-
-    .map-card.hard.selected {
-      border-color: var(--bad);
-      background: rgba(239, 68, 68, 0.14);
-    }
-
-    .map-title { font-size: 13px; font-weight: 900; margin-bottom: 2px; }
-    .map-sub { font-size: 10px; color: #cbd5e1; display: flex; justify-content: space-between; gap: 6px; }
-
-    .btn-play {
-      width: 100%;
-      height: 46px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
-      color: #0b0e11;
-      font-size: 17px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      box-shadow: 0 3px 14px rgba(245, 158, 11, 0.35);
-    }
-
-    .btn-play:active { transform: scale(0.98); }
-
-    .subtabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 6px;
-      flex-shrink: 0;
-    }
-
-    .subtab-btn {
-      padding: 5px 11px;
-      border-radius: 7px;
-      background: #1a2230;
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .subtab-btn.active {
-      background: #334155;
-      border-color: var(--amber);
-      color: #fbbf24;
-    }
-
-    .scroll-grid {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-      gap: 7px;
-      padding-bottom: 8px;
-      align-content: start;
-    }
-
-    .item-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .item-title { font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; gap: 4px; }
-    .item-meta { font-size: 10px; color: var(--muted); }
-
-    .item-btn {
-      width: 100%;
-      padding: 6px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 800;
       background: var(--amber);
       color: #0b0e11;
     }
 
-    .item-btn.equipped { background: var(--ok); color: #052e16; }
-    .item-btn.owned { background: #334155; color: #f8fafc; }
-    .item-btn.sell { background: #059669; color: #fff; }
-
-    .sell-all-bar {
+    .panel {
       display: none;
-      align-items: center;
-      justify-content: space-between;
-      background: #111827;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 6px 10px;
-      margin-bottom: 6px;
-      font-size: 11px;
-      flex-shrink: 0;
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
     }
 
-    .sell-all-bar.show { display: flex; }
+    .panel.active {
+      display: block;
+    }
 
-    /* ================= БОЙ ================= */
-    #screen-game { background: #0f1410; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      background: var(--amber);
+      color: #0b0e11;
+      font-weight: 900;
+      font-size: 15px;
+    }
 
     #gameCanvas {
       position: fixed;
       inset: 0;
-      display: block;
       width: 100%;
       height: 100%;
-      z-index: 1;
+      background: #111814;
       pointer-events: none;
       touch-action: none;
     }
 
-    #gameCanvas.active-combat { pointer-events: auto; }
-
-    .hud-top {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      right: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-      gap: 6px;
-      z-index: 10;
-    }
-
-    .hud-card {
-      background: rgba(11, 14, 17, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 8px;
-      padding: 5px 8px;
-      min-width: 138px;
+    #gameCanvas.live {
       pointer-events: auto;
     }
 
-    .hp-track { width: 100%; height: 6px; background: var(--panel-2); border-radius: 3px; overflow: hidden; margin: 2px 0 3px; }
-    .hp-fill { height: 100%; background: #22c55e; width: 100%; }
-    .hud-row { display: flex; justify-content: space-between; font-size: 10px; color: #e2e8f0; gap: 6px; }
-
-    .hud-center { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; max-width: 240px; }
-
-    .timer-pill {
-      background: rgba(11, 14, 17, 0.85);
-      border: 1px solid rgba(245, 158, 11, 0.6);
-      color: #fbbf24;
-      font-size: 11px;
-      font-weight: 900;
-      padding: 2px 9px;
-      border-radius: 7px;
+    .hud {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
     }
 
-    .boss-bar-wrap {
-      display: none;
-      width: 100%;
-      background: rgba(20, 8, 8, 0.9);
-      border: 1px solid var(--bad);
-      border-radius: 7px;
-      padding: 3px 7px;
+    .hud > * {
+      pointer-events: auto;
     }
 
-    .boss-bar-wrap.show { display: block; }
-    .boss-track { width: 100%; height: 6px; background: #2a1212; border-radius: 3px; overflow: hidden; margin-top: 2px; }
-    .boss-fill { height: 100%; background: linear-gradient(90deg, #dc2626, #f97316); width: 100%; }
-
-    .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: auto; }
-
-    #minimap {
-      width: 72px;
-      height: 72px;
-      border-radius: 7px;
-      border: 1px solid rgba(148, 163, 184, 0.55);
-      background: rgba(9, 13, 10, 0.9);
-    }
-
-    .hud-exit-btn {
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: rgba(30, 41, 59, 0.92);
-      border: 1px solid #475569;
-      color: #f8fafc;
-      font-size: 10px;
+    .pill {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
       font-weight: 800;
     }
 
-    #evac-banner {
-      display: none;
-      position: absolute;
-      top: 66px;
-      left: 50%;
-      transform: translateX(-50%);
+    .pad {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: rgba(30, 41, 59, 0.55);
+      border: 2px solid rgba(148, 163, 184, 0.5);
+      z-index: 25;
+      touch-action: none;
+    }
+
+    .fire {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: var(--bad);
+      color: #fff;
+      font-weight: 900;
+      z-index: 25;
+      touch-action: none;
+    }
+
+    #dbg {
+      position: fixed;
+      left: 8px;
+      right: 8px;
+      bottom: 6px;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fde68a;
+      font: 11px/1.3 monospace;
+      padding: 4px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <section id="lobby" class="screen active">
+    <header class="topbar">
+      <b>METRO ROYALE 2D</b>
+      <span id="cashBadge" class="pill">$500</span>
+    </header>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="deploy" type="button">Высадка</button>
+      <button class="tab-btn" data-tab="shop" type="button">Магазин</button>
+      <button class="tab-btn" data-tab="stash" type="button">Склад</button>
+    </nav>
+    <main class="panel active" id="p-deploy">
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:6px">Карта: Старая блокада</div>
+        <div style="color:var(--muted);font-size:12px">Быстрый рейд с ботами и эвакуацией.</div>
+      </div>
+      <button class="btn-main" id="btnPlay" type="button">В БОЙ</button>
+    </main>
+    <main class="panel" id="p-shop">
+      <div class="card">
+        <div>АК-74 — $1200</div>
+        <button class="tab-btn active" id="btnBuyAk" style="margin-top:8px" type="button">Купить</button>
+      </div>
+    </main>
+    <main class="panel" id="p-stash">
+      <div class="card" id="stashList">Трофеев пока нет.</div>
+    </main>
+  </section>
+
+  <section id="game" class="screen">
+    <canvas id="gameCanvas"></canvas>
+    <div class="hud">
+      <span class="pill" id="hpPill">HP 100</span>
+      <button class="pill" id="btnExit" type="button">В лобби</button>
+    </div>
+    <div class="pad" id="pad"></div>
+    <button class="fire" id="btnFire" type="button">ОГОНЬ</button>
+  </section>
+
+  <div id="dbg">Готово</div>
+
+  <script>
+    (function () {
+      const dbg = document.getElementById('dbg');
+      const state = { cash: 500, loot: [], hp: 100, x: 120, y: 180, vx: 0, vy: 0, firing: false, running: false };
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      let raf = 0;
+
+      function log(msg) {
+        dbg.textContent = msg;
+      }
+
+      window.addEventListener('error', (e) => log('ERR: ' + (e.message || e.type)));
+
+      function setScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+        canvas.classList.toggle('live', id === 'game');
+      }
+
+      function renderStash() {
+        document.getElementById('cashBadge').textContent = '$' + state.cash;
+        document.getElementById('stashList').textContent = state.loot.length ? state.loot.join(', ') : 'Трофеев пока нет.';
+      }
+
+      document.addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-tab]');
+        if (tab) {
+          const name = tab.dataset.tab;
+          document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b === tab));
+          document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'p-' + name));
+          log('TAB: ' + name);
+          return;
+        }
+
+        if (e.target.closest('#btnBuyAk')) {
+          if (state.cash < 1200) return log('Не хватает $1200');
+          state.cash -= 1200;
+          state.loot.push('АК-74');
+          renderStash();
+          log('Куплен АК-74');
+        } else if (e.target.closest('#btnPlay')) {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          state.hp = 100;
+          state.x = 120;
+          state.y = canvas.height * 0.5;
+          state.running = true;
+          setScreen('game');
+          log('Рейд начат');
+          raf = requestAnimationFrame(loop);
+        } else if (e.target.closest('#btnExit')) {
+          state.running = false;
+          cancelAnimationFrame(raf);
+          state.cash += 150;
+          state.loot.push('Трофей +$150');
+          renderStash();
+          setScreen('lobby');
+          log('Эвакуация: +$150');
+        }
+      });
+
+      const pad = document.getElementById('pad');
+      pad.addEventListener('pointerdown', (e) => {
+        pad.setPointerCapture(e.pointerId);
+        const r = pad.getBoundingClientRect();
+        state.vx = (e.clientX - (r.left + r.width / 2)) / 40;
+        state.vy = (e.clientY - (r.top + r.height / 2)) / 40;
+      });
+      pad.addEventListener('pointermove', (e) => {
+        if (!pad.hasPointerCapture(e.pointerId)) return;
+        const r = pad.getBoundingClientRect();
+        state.vx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 40));
+        state.vy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 40));
+      });
+      pad.addEventListener('pointerup', () => { state.vx = 0; state.vy = 0; });
+      pad.addEventListener('pointercancel', () => { state.vx = 0; state.vy = 0; });
+
+      const fire = document.getElementById('btnFire');
+      fire.addEventListener('pointerdown', () => { state.firing = true; log('ОГОНЬ'); });
+      fire.addEventListener('pointerup', () => { state.firing = false; });
+      fire.addEventListener('pointercancel', () => { state.firing = false; });
+
+      function loop() {
+        if (!state.running) return;
+        state.x = Math.max(20, Math.min(canvas.width - 20, state.x + state.vx * 3.5));
+        state.y = Math.max(60, Math.min(canvas.height - 20, state.y + state.vy * 3.5));
+        ctx.fillStyle = '#111814';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = state.firing ? '#ef4444' : '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(state.x, state.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+        document.getElementById('hpPill').textContent = 'HP ' + state.hp;
+        raf = requestAnimationFrame(loop);
+      }
+
+      renderStash();
+    })();
+  </script>
+</body>
+</html>
+  transform: translateX(-50%);
       background: rgba(6, 78, 59, 0.92);
       border: 1px solid #34d399;
       border-radius: 8px;
