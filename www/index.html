@@ -127,3 +127,531 @@
 
     .content {
       flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .rarity-common { color: #cbd5e1; }
+    .rarity-rare { color: #38bdf8; }
+    .rarity-epic { color: #c084fc; }
+    .rarity-legendary { color: #fbbf24; }
+
+    .log-box {
+      margin-top: 12px;
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      min-height: 54px;
+    }
+
+    /* БОЙ */
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      background: #0b1118;
+    }
+
+    #gameCanvas.combat-active {
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .hud {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud > * {
+      pointer-events: auto;
+    }
+
+    .controls {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .stick-zone {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    .stick-knob {
+      position: absolute;
+      left: 41px;
+      top: 41px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.75);
+      border: 2px solid #fff;
+      pointer-events: none;
+    }
+
+    .fire-btn {
+      position: absolute;
+      right: 24px;
+      bottom: 26px;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.85);
+      border: 3px solid #fecaca;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    #err-box {
+      display: none;
+      position: fixed;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      z-index: 99999;
+      background: #7f1d1d;
+      color: #fff;
+      padding: 8px 10px;
+      font: 12px/1.35 monospace;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ЭКРАН ЛОББИ -->
+  <section id="lobbyScreen" class="screen active">
+    <header class="topbar">
+      <div class="brand">METRO ROYALE 2D</div>
+      <div class="stats">
+        <span class="pill" id="cashPill">₽ 2500</span>
+        <span class="pill" id="mapPill">Карта: Тоннель</span>
+        <span class="pill" id="weaponPill">Оружие: ПМ</span>
+      </div>
+      <button class="btn play" id="startRaidBtn">В РЕЙД</button>
+    </header>
+
+    <nav class="tabs" id="tabsBar">
+      <button class="btn active-tab" data-tab="maps">Карты</button>
+      <button class="btn" data-tab="shop">Магазин</button>
+      <button class="btn" data-tab="cases">Кейсы</button>
+      <button class="btn" data-tab="inv">Инвентарь и трейд</button>
+    </nav>
+
+    <main class="content">
+      <div id="tab-maps" class="tab-panel active">
+        <div class="grid" id="mapsGrid"></div>
+      </div>
+      <div id="tab-shop" class="tab-panel">
+        <div class="grid" id="shopGrid"></div>
+      </div>
+      <div id="tab-cases" class="tab-panel">
+        <div class="grid" id="casesGrid"></div>
+      </div>
+      <div id="tab-inv" class="tab-panel">
+        <div class="grid" id="invGrid"></div>
+      </div>
+      <div class="log-box" id="lobbyLog">Готов к рейду. Выбери карту, снаряжение или открой кейс.</div>
+    </main>
+  </section>
+
+  <!-- ЭКРАН БОЯ -->
+  <section id="raidScreen" class="screen">
+    <canvas id="gameCanvas"></canvas>
+    <div class="hud">
+      <div class="stats">
+        <span class="pill" id="hpHud">HP: 100</span>
+        <span class="pill" id="bossHud">Босс: жив</span>
+        <span class="pill" id="lootHud">Лут: 0</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="extractBtn">Эвакуация</button>
+        <button class="btn" id="exitRaidBtn">В лобби</button>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="stick-zone" id="stickZone">
+        <div class="stick-knob" id="stickKnob"></div>
+      </div>
+      <button class="fire-btn" id="fireBtn">ОГОНЬ</button>
+    </div>
+  </section>
+
+  <div id="err-box"></div>
+
+  <script>
+    (function () {
+      const errBox = document.getElementById('err-box');
+      window.addEventListener('error', (e) => {
+        errBox.style.display = 'block';
+        errBox.textContent = 'JS ERROR: ' + (e.message || e.type);
+      });
+
+      const MAPS = [
+        { id: 'tunnel', name: 'Тоннель', desc: 'Лёгкий вход, боты + мини-босс', botCount: 3, bossHp: 220, rewardMult: 1.0 },
+        { id: 'depot', name: 'Депо', desc: 'Средний риск, плотный огонь', botCount: 5, bossHp: 380, rewardMult: 1.45 },
+        { id: 'reactor', name: 'Реактор', desc: 'Жёсткий босс и жирный лут', botCount: 7, bossHp: 600, rewardMult: 2.0 }
+      ];
+
+      const SHOP_ITEMS = [
+        { id: 'ak', name: 'АК-74М', rarity: 'rare', price: 1800, dmg: 26, rate: 190 },
+        { id: 'vss', name: 'ВСС Винторез', rarity: 'epic', price: 3600, dmg: 42, rate: 260 },
+        { id: 'med', name: 'Аптечка', rarity: 'common', price: 400, heal: 45 }
+      ];
+
+      const CASES = [
+        { id: 'crate_low', name: 'Армейский кейс', rarity: 'rare', price: 900, pool: [
+          { name: 'Глушитель', rarity: 'rare', value: 1100 },
+          { name: 'Бронеплита', rarity: 'epic', value: 2100 },
+          { name: 'Патроны', rarity: 'common', value: 550 }
+        ]},
+        { id: 'crate_high', name: 'Кейс Метро', rarity: 'legendary', price: 2500, pool: [
+          { name: 'Чип Босса', rarity: 'legendary', value: 5200 },
+          { name: 'ВСС Винторез', rarity: 'epic', value: 3600 },
+          { name: 'АК-74М', rarity: 'rare', value: 1800 }
+        ]}
+      ];
+
+      const state = {
+        cash: 2500,
+        mapId: 'tunnel',
+        weapon: { id: 'pm', name: 'ПМ', dmg: 16, rate: 300 },
+        inventory: [
+          { id: 'pm', name: 'ПМ', rarity: 'common', value: 300, equipDmg: 16, equipRate: 300 },
+          { id: 'med', name: 'Аптечка', rarity: 'common', value: 400, heal: 45 }
+        ]
+      };
+
+      const lobbyScreen = document.getElementById('lobbyScreen');
+      const raidScreen = document.getElementById('raidScreen');
+      const lobbyLog = document.getElementById('lobbyLog');
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      function log(msg) {
+        lobbyLog.textContent = msg;
+      }
+
+      function renderTopbar() {
+        const m = MAPS.find(x => x.id === state.mapId) || MAPS[0];
+        document.getElementById('cashPill').textContent = '₽ ' + state.cash;
+        document.getElementById('mapPill').textContent = 'Карта: ' + m.name;
+        document.getElementById('weaponPill').textContent = 'Оружие: ' + state.weapon.name;
+      }
+
+      function renderMaps() {
+        const grid = document.getElementById('mapsGrid');
+        grid.innerHTML = '';
+        MAPS.forEach(m => {
+          const el = document.createElement('div');
+          el.className = 'card';
+          el.innerHTML = `<h3>${m.name}</h3><div class="muted">${m.desc}</div><div class="muted">Боссов HP: ${m.bossHp} · Награда x${m.rewardMult}</div>`;
+          const btn = document.createElement('button');
+          btn.className = 'btn' + (state.mapId === m.id ? ' active-tab' : '');
+          btn.textContent = state.mapId === m.id ? 'Выбрано' : 'Выбрать';
+          btn.addEventListener('click', () => {
+            state.mapId = m.id;
+            renderTopbar();
+            renderMaps();
+            log('Выбрана карта: ' + m.name);
+          });
+          el.appendChild(btn);
+          grid.appendChild(el);
+        });
+      }
+
+      function renderShop() {
+        const grid = document.getElementById('shopGrid');
+        grid.innerHTML = '';
+        SHOP_ITEMS.forEach(item => {
+          const el = document.createElement('div');
+          el.className = 'card';
+          el.innerHTML = `<h3 class="rarity-${item.rarity}">${item.name}</h3><div class="muted">Цена: ₽ ${item.price}</div>`;
+          const btn = document.createElement('button');
+          btn.className = 'btn';
+          btn.textContent = 'Купить';
+          btn.addEventListener('click', () => {
+            if (state.cash < item.price) return log('Не хватает денег.');
+            state.cash -= item.price;
+            state.inventory.push({
+              id: item.id,
+              name: item.name,
+              rarity: item.rarity,
+              value: Math.round(item.price * 0.65),
+              equipDmg: item.dmg,
+              equipRate: item.rate,
+              heal: item.heal
+            });
+            renderTopbar();
+            renderInv();
+            log('Куплено: ' + item.name);
+          });
+          el.appendChild(btn);
+          grid.appendChild(el);
+        });
+      }
+
+      function renderCases() {
+        const grid = document.getElementById('casesGrid');
+        grid.innerHTML = '';
+        CASES.forEach(c => {
+          const el = document.createElement('div');
+          el.className = 'card';
+          el.innerHTML = `<h3 class="rarity-${c.rarity}">${c.name}</h3><div class="muted">Цена: ₽ ${c.price}</div>`;
+          const btn = document.createElement('button');
+          btn.className = 'btn';
+          btn.textContent = 'Открыть';
+          btn.addEventListener('click', () => {
+            if (state.cash < c.price) return log('Не хватает денег на кейс.');
+            state.cash -= c.price;
+            const drop = c.pool[Math.floor(Math.random() * c.pool.length)];
+            state.inventory.push({ id: 'drop_' + Date.now(), ...drop });
+            renderTopbar();
+            renderInv();
+            log('Выпало: ' + drop.name + ' (' + drop.rarity + ')');
+          });
+          el.appendChild(btn);
+          grid.appendChild(el);
+        });
+      }
+
+      function renderInv() {
+        const grid = document.getElementById('invGrid');
+        grid.innerHTML = '';
+        if (!state.inventory.length) {
+          grid.innerHTML = '<div class="muted">Инвентарь пуст.</div>';
+          return;
+        }
+        state.inventory.forEach((it, idx) => {
+          const el = document.createElement('div');
+          el.className = 'card';
+          el.innerHTML = `<h3 class="rarity-${it.rarity || 'common'}">${it.name}</h3><div class="muted">Трейд-цена: ₽ ${it.value || 200}</div>`;
+          const row = document.createElement('div');
+          row.style.display = 'flex';
+          row.style.gap = '6px';
+          row.style.flexWrap = 'wrap';
+
+          if (it.equipDmg) {
+            const eq = document.createElement('button');
+            eq.className = 'btn';
+            eq.textContent = 'Экипировать';
+            eq.addEventListener('click', () => {
+              state.weapon = { id: it.id, name: it.name, dmg: it.equipDmg, rate: it.equipRate };
+              renderTopbar();
+              log('Экипировано: ' + it.name);
+            });
+            row.appendChild(eq);
+          }
+
+          const sell = document.createElement('button');
+          sell.className = 'btn';
+          sell.textContent = 'Продать';
+          sell.addEventListener('click', () => {
+            const gain = it.value || 200;
+            state.cash += gain;
+            state.inventory.splice(idx, 1);
+            renderTopbar();
+            renderInv();
+            log('Продано ' + it.name + ' за ₽ ' + gain);
+          });
+          row.appendChild(sell);
+
+          el.appendChild(row);
+          grid.appendChild(el);
+        });
+      }
+
+      // Вкладки лобби
+      document.getElementById('tabsBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-tab]');
+        if (!btn) return;
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('#tabsBar .btn').forEach(b => b.classList.toggle('active-tab', b === btn));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+      });
+
+      // Игровой цикл
+      let raid = null;
+      let rafId = null;
+      const stick = { active: false, dx: 0, dy: 0, id: null };
+      let firing = false;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      function startRaid() {
+        const m = MAPS.find(x => x.id === state.mapId) || MAPS[0];
+        resizeCanvas();
+        const w = canvas.width, h = canvas.height;
+        const bots = Array.from({ length: m.botCount }, (_, i) => ({
+          x: w * 0.55 + (i % 3) * 90,
+          y: 90 + i * 75,
+          hp: 65,
+          cd: 600 + i * 180
+        }));
+        raid = {
+          map: m,
+          px: 90,
+          py: h * 0.5,
+          hp: 100,
+          loot: 0,
+          shotCd: 0,
+          bullets: [],
+          bots,
+          boss: { x: w - 120, y: h * 0.5, hp: m.bossHp, maxHp: m.bossHp, alive: true, cd: 900 }
+        };
+        lobbyScreen.classList.remove('active');
+        raidScreen.classList.add('active');
+        canvas.classList.add('combat-active');
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function finishRaid(extracted) {
+        if (rafId) cancelAnimationFrame(rafId);
+        canvas.classList.remove('combat-active');
+        raidScreen.classList.remove('active');
+        lobbyScreen.classList.add('active');
+        if (raid && extracted) {
+          const total = Math.round(raid.loot * raid.map.rewardMult);
+          state.cash += total;
+          if (total > 0) state.inventory.push({ id: 'loot_' + Date.now(), name: 'Трофей рейда', rarity: 'rare', value: total });
+          log('Эвакуация успешна! Получено ₽ ' + total);
+        } else {
+          log('Рейд завершён без эвакуации.');
+        }
+        raid = null;
+        renderTopbar();
+        renderInv();
+      }
+
+      let lastTime = 0;
+      function loop(now) {
+        if (!raid) return;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        // Движение игрока
+        raid.px = Math.max(24, Math.min(canvas.width - 24, raid.px + stick.dx * 220 * dt));
+        raid.py = Math.max(54, Math.min(canvas.height - 24, raid.py + stick.dy * 220 * dt));
+
+        // Стрельба игрока
+        raid.shotCd -= dt * 1000;
+        if (firing && raid.shotCd <= 0) {
+          raid.shotCd = state.weapon.rate;
+          const target = raid.boss.alive ? raid.boss : raid.bots[0];
+          const ang = target ? Math.atan2(target.y - raid.py, target.x - raid.px) : 0;
+          raid.bullets.push({ x: raid.px, y: raid.py, vx: Math.cos(ang) * 520, vy: Math.sin(ang) * 520, fromPlayer: true, dmg: state.weapon.dmg });
+        }
+
+        // Боты и босс
+        raid.bots.forEach(b => {
+          if (b.hp <= 0) return;
+          b.cd -= dt * 1000;
+          if (b.cd <= 0) {
+            b.cd = 1100;
+            const ang = Math.atan2(raid.py - b.y, raid.px - b.x);
+            raid.bullets.push({ x: b.x, y: b.y, vx: Math.cos(ang) * 240, vy: Math.sin(ang) * 240, fromPlayer: false, dmg: 8 });
+          }
+        });
+
+        if (raid.boss.alive) {
+          raid.boss.y += Math.sin(now / 700) * 90 * dt;
+          raid.boss.cd -= dt * 1000;
+          if (raid.boss.cd <= 0) {
+            raid.boss.cd = 950;
+            const ang = Math.atan2(raid.py - raid.boss.y, raid.px - raid.boss.x);
+            raid.bullets.push({ x: raid.boss.x, y: raid.boss.y, vx: Math.cos(ang) * 300, vy: Math.sin(ang) * 300, fromPlayer: false, dmg: 15 });
+          }
+        }
+
+        // Пули
+        for (let i = raid.bullets.length - 1; i >= 0; i--) {
+          const bl = raid.bullets[i];
+          bl.x += bl.vx * dt;
+          bl.y += bl.vy * dt;
+          if (bl.x < 0 || bl.x > canvas.width || bl.y < 0 || bl.y > canvas.height) {
+            raid.bullets.splice(i, 1);
+            continue;
+          }
+          if (bl.fromPlayer) {
+            let hit = false;
+            for (const b of raid.bots) {
+              if (b.hp > 0 && Math.hypot(bl.x - b.x, bl.y - b.y) < 22) {
+                b.hp -= bl.dmg;
+                hit = true;
+                if (b.hp <= 0) raid.loot += 350;
+                break;
+              }
+            }
+            if (!hit && raid.boss.alive && Math.hypot(bl.x - raid.boss.x, bl.y - raid.boss.y) < 36) {
+              raid.boss.hp -= bl.dmg;
+              hit = true;
+              if (raid.boss.hp <= 0) {
+                raid.boss.alive = false;
+                raid.loot += 1800;
+              }
+            }
+            if (hit) raid.bullets.splice
