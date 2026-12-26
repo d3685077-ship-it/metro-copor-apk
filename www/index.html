@@ -6,394 +6,721 @@
   <title>Metro Royale 2D</title>
   <style>
     :root {
-      --bg: #0c1017;
-      --panel: #161d29;
-      --panel-2: #1f293a;
-      --border: #2f3d54;
-      --text: #eef3fb;
-      --muted: #98a6bd;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
+      --bg: #0b0e11;
+      --panel: #151b24;
+      --panel-2: #1e293b;
+      --border: #2a3342;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --ok: #10b981;
       --bad: #ef4444;
-      --epic: #a855f7;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       touch-action: manipulation;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      border: none;
+      outline: none;
     }
 
     .screen {
       display: none;
+      position: fixed;
+      inset: 0;
       width: 100%;
-      height: 100%;
-      position: relative;
-      z-index: 20;
-      pointer-events: auto;
+      height: 100dvh;
+      overflow: hidden;
+      flex-direction: column;
+      pointer-events: none;
     }
 
     .screen.active {
       display: flex;
-      flex-direction: column;
+      pointer-events: auto;
+      z-index: 20;
     }
 
-    /* ЛОББИ */
+    /* ================= ЛОББИ ================= */
+    #screen-lobby {
+      background: radial-gradient(circle at top, #1f2735 0%, #0b0e11 75%);
+    }
+
     .topbar {
+      height: 44px;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      background: var(--panel);
+      padding: 0 10px;
+      background: #10151d;
       border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      font-size: 16px;
-    }
-
-    .stats {
-      display: flex;
       gap: 8px;
-      flex-wrap: wrap;
-      font-size: 13px;
     }
 
-    .pill {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .tabs {
+    .profile {
       display: flex;
+      align-items: center;
       gap: 8px;
-      padding: 8px 14px;
-      background: #111722;
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
     }
 
-    .btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      pointer-events: auto;
-      touch-action: manipulation;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn.active-tab {
-      border-color: var(--accent);
-      background: #173247;
-      color: #bae6fd;
-    }
-
-    .btn.play {
-      background: #15803d;
-      border-color: #22c55e;
-      color: #fff;
-      padding: 11px 20px;
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid var(--amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 15px;
     }
 
-    .content {
+    .profile-info { line-height: 1.1; }
+    .profile-label { font-size: 9px; color: var(--muted); font-weight: 700; letter-spacing: 0.05em; }
+    .profile-stats { font-size: 12px; font-weight: 900; display: flex; align-items: center; gap: 5px; }
+    .xp-badge { font-size: 10px; background: var(--panel-2); color: #fbbf24; padding: 1px 5px; border-radius: 4px; }
+
+    .top-right { display: flex; align-items: center; gap: 6px; }
+
+    .cash-box {
+      background: #0b0e11;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px 8px;
+      text-align: right;
+      line-height: 1.1;
+    }
+
+    .cash-label { font-size: 8px; color: var(--muted); font-weight: 700; }
+    .cash-val { font-size: 13px; font-weight: 900; color: #34d399; }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: var(--panel-2);
+      border: 1px solid #334155;
+      color: #fff;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:active { transform: scale(0.92); }
+
+    .tabs {
+      height: 36px;
+      flex-shrink: 0;
+      display: flex;
+      gap: 6px;
+      padding: 4px 10px;
+      background: #0d1117;
+      border-bottom: 1px solid var(--panel-2);
+    }
+
+    .tab-btn {
       flex: 1;
-      overflow-y: auto;
-      padding: 14px;
+      border-radius: 7px;
+      background: #1a2230;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #0b0e11;
+      border-color: #fde68a;
     }
 
     .tab-panel {
       display: none;
+      flex: 1;
+      min-height: 0;
+      padding: 8px 10px;
+      overflow: hidden;
     }
 
     .tab-panel.active {
-      display: block;
+      display: flex;
+      flex-direction: column;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
+    #panel-deploy {
+      justify-content: center;
+      align-items: center;
     }
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+    .deploy-wrap {
+      width: 100%;
+      max-width: 680px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .card h3 {
-      margin: 0;
-      font-size: 15px;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .rarity-common { color: #cbd5e1; }
-    .rarity-rare { color: #38bdf8; }
-    .rarity-epic { color: #c084fc; }
-    .rarity-legendary { color: #fbbf24; }
-
-    .log-box {
-      margin-top: 12px;
-      background: #090d13;
+    .eq-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 12px;
-      color: #cbd5e1;
-      min-height: 54px;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
     }
 
-    /* БОЙ */
+    .map-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .map-card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .map-card.selected {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .map-card.hard.selected {
+      border-color: var(--bad);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .map-title { font-size: 13px; font-weight: 900; margin-bottom: 2px; }
+    .map-sub { font-size: 10px; color: #cbd5e1; display: flex; justify-content: space-between; gap: 6px; }
+
+    .btn-play {
+      width: 100%;
+      height: 46px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #0b0e11;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 3px 14px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-play:active { transform: scale(0.98); }
+
+    .subtabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .subtab-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      background: #1a2230;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .subtab-btn.active {
+      background: #334155;
+      border-color: var(--amber);
+      color: #fbbf24;
+    }
+
+    .scroll-grid {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 7px;
+      padding-bottom: 8px;
+      align-content: start;
+    }
+
+    .item-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .item-title { font-size: 12px; font-weight: 800; display: flex; justify-content: space-between; gap: 4px; }
+    .item-meta { font-size: 10px; color: var(--muted); }
+
+    .item-btn {
+      width: 100%;
+      padding: 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--amber);
+      color: #0b0e11;
+    }
+
+    .item-btn.equipped { background: var(--ok); color: #052e16; }
+    .item-btn.owned { background: #334155; color: #f8fafc; }
+    .item-btn.sell { background: #059669; color: #fff; }
+
+    .sell-all-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: #111827;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .sell-all-bar.show { display: flex; }
+
+    /* ================= БОЙ ================= */
+    #screen-game { background: #0f1410; }
+
     #gameCanvas {
       position: fixed;
       inset: 0;
+      display: block;
       width: 100%;
       height: 100%;
       z-index: 1;
       pointer-events: none;
-      background: #0b1118;
-    }
-
-    #gameCanvas.combat-active {
-      pointer-events: auto;
       touch-action: none;
     }
 
-    .hud {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      z-index: 30;
+    #gameCanvas.active-combat { pointer-events: auto; }
+
+    .hud-top {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      right: 6px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      align-items: flex-start;
       pointer-events: none;
+      gap: 6px;
+      z-index: 10;
     }
 
-    .hud > * {
+    .hud-card {
+      background: rgba(11, 14, 17, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 5px 8px;
+      min-width: 138px;
       pointer-events: auto;
     }
 
-    .controls {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      pointer-events: none;
+    .hp-track { width: 100%; height: 6px; background: var(--panel-2); border-radius: 3px; overflow: hidden; margin: 2px 0 3px; }
+    .hp-fill { height: 100%; background: #22c55e; width: 100%; }
+    .hud-row { display: flex; justify-content: space-between; font-size: 10px; color: #e2e8f0; gap: 6px; }
+
+    .hud-center { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; max-width: 240px; }
+
+    .timer-pill {
+      background: rgba(11, 14, 17, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 7px;
     }
 
-    .stick-zone {
-      position: absolute;
-      left: 18px;
-      bottom: 18px;
-      width: 132px;
-      height: 132px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      pointer-events: auto;
-      touch-action: none;
+    .boss-bar-wrap {
+      display: none;
+      width: 100%;
+      background: rgba(20, 8, 8, 0.9);
+      border: 1px solid var(--bad);
+      border-radius: 7px;
+      padding: 3px 7px;
     }
 
-    .stick-knob {
-      position: absolute;
-      left: 41px;
-      top: 41px;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: rgba(56, 189, 248, 0.75);
-      border: 2px solid #fff;
-      pointer-events: none;
+    .boss-bar-wrap.show { display: block; }
+    .boss-track { width: 100%; height: 6px; background: #2a1212; border-radius: 3px; overflow: hidden; margin-top: 2px; }
+    .boss-fill { height: 100%; background: linear-gradient(90deg, #dc2626, #f97316); width: 100%; }
+
+    .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: auto; }
+
+    #minimap {
+      width: 72px;
+      height: 72px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      background: rgba(9, 13, 10, 0.9);
     }
 
-    .fire-btn {
-      position: absolute;
-      right: 24px;
-      bottom: 26px;
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      background: rgba(239, 68, 68, 0.85);
-      border: 3px solid #fecaca;
-      color: #fff;
+    .hud-exit-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid #475569;
+      color: #f8fafc;
+      font-size: 10px;
       font-weight: 800;
-      font-size: 16px;
-      pointer-events: auto;
+    }
+
+    #evac-banner {
+      display: none;
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(6, 78, 59, 0.92);
+      border: 1px solid #34d399;
+      border-radius: 8px;
+      padding: 4px 12px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 15;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    #evac-banner.show { display: block; }
+
+    #joy-base {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(148, 163, 184, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
       touch-action: none;
     }
 
-    #err-box {
+    #joy-knob {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(245, 158, 11, 0.85);
+      border: 2px solid #fef3c7;
+      pointer-events: none;
+    }
+
+    .controls-right {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .action-col { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+
+    .ctrl-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.88);
+      border: 2px solid rgba(148, 163, 184, 0.6);
+      color: #fff;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .ctrl-btn.med { background: rgba(6, 95, 70, 0.9); border-color: #34d399; }
+
+    .ctrl-btn.loot {
+      display: none;
+      width: auto;
+      padding: 0 11px;
+      background: var(--amber);
+      border-color: #fef08a;
+      color: #0b0e11;
+      font-size: 11px;
+      height: 38px;
+    }
+
+    .ctrl-btn.loot.show { display: flex; }
+
+    #btn-fire {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(220, 38, 38, 0.88);
+      border: 3px solid #fca5a5;
+      color: #fff;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    /* Результат рейда */
+    #screen-result {
+      background: rgba(0, 0, 0, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 40;
+    }
+
+    .result-box {
+      width: 100%;
+      max-width: 320px;
+      background: var(--panel);
+      border: 2px solid var(--ok);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .result-stats {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin: 10px 0;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .result-stats div { display: flex; justify-content: space-between; }
+
+    #toast {
+      position: fixed;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--amber);
+      color: #fde68a;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    #toast.show { opacity: 1; }
+
+    #debug-err {
       display: none;
       position: fixed;
-      left: 8px;
-      right: 8px;
-      bottom: 8px;
-      z-index: 99999;
-      background: #7f1d1d;
-      color: #fff;
-      padding: 8px 10px;
-      font: 12px/1.35 monospace;
-      border-radius: 8px;
+      bottom: 4px;
+      left: 4px;
+      right: 4px;
+      background: rgba(127, 29, 29, 0.95);
+      color: #fecaca;
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      z-index: 9999;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
-  <!-- ЭКРАН ЛОББИ -->
-  <section id="lobbyScreen" class="screen active">
+  <div id="toast"></div>
+  <div id="debug-err"></div>
+
+  <!-- ================= ЛОББИ ================= -->
+  <section id="screen-lobby" class="screen active">
     <header class="topbar">
-      <div class="brand">METRO ROYALE 2D</div>
-      <div class="stats">
-        <span class="pill" id="cashPill">₽ 2500</span>
-        <span class="pill" id="mapPill">Карта: Тоннель</span>
-        <span class="pill" id="weaponPill">Оружие: ПМ</span>
+      <div class="profile">
+        <div class="avatar">🪖</div>
+        <div class="profile-info">
+          <div class="profile-label">ОПЕРАТОР</div>
+          <div class="profile-stats">
+            <span>УР. <span id="ui-level">1</span></span>
+            <span class="xp-badge">XP <span id="ui-xp">0</span></span>
+          </div>
+        </div>
       </div>
-      <button class="btn play" id="startRaidBtn">В РЕЙД</button>
+      <div class="top-right">
+        <div class="cash-box">
+          <div class="cash-label">METRO CASH</div>
+          <div class="cash-val">$<span id="ui-cash">500</span></div>
+        </div>
+        <button id="btn-sound" class="icon-btn" type="button" onclick="window.toggleSound()" aria-label="Звук">🔊</button>
+      </div>
     </header>
 
-    <nav class="tabs" id="tabsBar">
-      <button class="btn active-tab" data-tab="maps">Карты</button>
-      <button class="btn" data-tab="shop">Магазин</button>
-      <button class="btn" data-tab="cases">Кейсы</button>
-      <button class="btn" data-tab="inv">Инвентарь и трейд</button>
+    <nav class="tabs">
+      <button id="tab-deploy" class="tab-btn active" type="button" onclick="window.switchTab('deploy')">⚔️ ВЫСАДКА</button>
+      <button id="tab-shop" class="tab-btn" type="button" onclick="window.switchTab('shop')">🛒 МАГАЗИН</button>
+      <button id="tab-stash" class="tab-btn" type="button" onclick="window.switchTab('stash')">🎒 СКЛАД</button>
     </nav>
 
-    <main class="content">
-      <div id="tab-maps" class="tab-panel active">
-        <div class="grid" id="mapsGrid"></div>
+    <div id="panel-deploy" class="tab-panel active">
+      <div class="deploy-wrap">
+        <div class="eq-strip">
+          <span>Оружие: <b id="eq-weapon">ПМ</b></span>
+          <span>Броня: <b id="eq-armor">Нет</b></span>
+          <span>Аптечки: <b id="eq-meds" style="color:#34d399">2</b></span>
+          <span>Склад: <b id="eq-stash" style="color:#fbbf24">$0</b></span>
+        </div>
+        <div class="map-row">
+          <button id="map-blockade" class="map-card selected" type="button" onclick="window.selectMap('blockade')">
+            <div class="map-title" style="color:#fbbf24">Старая блокада</div>
+            <div class="map-sub">
+              <span>Сложность: Норм</span>
+              <span>Босс: 1</span>
+            </div>
+          </button>
+          <button id="map-base" class="map-card hard" type="button" onclick="window.selectMap('base')">
+            <div class="map-title" style="color:#f87171">Заброшенная база</div>
+            <div class="map-sub">
+              <span>Сложность: Хард</span>
+              <span>+Лут</span>
+            </div>
+          </button>
+        </div>
+        <button id="btn-play" class="btn-play" type="button" onclick="window.startRaid()">⚔️ В БОЙ</button>
       </div>
-      <div id="tab-shop" class="tab-panel">
-        <div class="grid" id="shopGrid"></div>
+    </div>
+
+    <div id="panel-shop" class="tab-panel">
+      <div class="subtabs">
+        <button id="sub-weapons" class="subtab-btn active" type="button" onclick="window.renderShop('weapons')">Оружие</button>
+        <button id="sub-armor" class="subtab-btn" type="button" onclick="window.renderShop('armor')">Броня</button>
+        <button id="sub-meds" class="subtab-btn" type="button" onclick="window.renderShop('meds')">Аптечки</button>
       </div>
-      <div id="tab-cases" class="tab-panel">
-        <div class="grid" id="casesGrid"></div>
+      <div id="shop-grid" class="scroll-grid"></div>
+    </div>
+
+    <div id="panel-stash" class="tab-panel">
+      <div id="sell-all-bar" class="sell-all-bar">
+        <span>Всего трофеев: <b style="color:#34d399">$<span id="stash-total">0</span></b></span>
+        <button class="item-btn sell" style="width:auto;padding:4px 10px" type="button" onclick="window.sellAllLoot()">ПРОДАТЬ ВСЁ</button>
       </div>
-      <div id="tab-inv" class="tab-panel">
-        <div class="grid" id="invGrid"></div>
-      </div>
-      <div class="log-box" id="lobbyLog">Готов к рейду. Выбери карту, снаряжение или открой кейс.</div>
-    </main>
+      <div id="stash-grid" class="scroll-grid"></div>
+    </div>
   </section>
 
-  <!-- ЭКРАН БОЯ -->
-  <section id="raidScreen" class="screen">
+  <!-- ================= БОЕВОЙ ЭКРАН ================= -->
+  <section id="screen-game" class="screen">
     <canvas id="gameCanvas"></canvas>
-    <div class="hud">
-      <div class="stats">
-        <span class="pill" id="hpHud">HP: 100</span>
-        <span class="pill" id="bossHud">Босс: жив</span>
-        <span class="pill" id="lootHud">Лут: 0</span>
+    <div class="hud-top">
+      <div class="hud-card">
+        <div class="hud-row"><span>HP</span><span id="hud-hp-txt">100/100</span></div>
+        <div class="hp-track"><div id="hud-hp-bar" class="hp-fill"></div></div>
+        <div class="hud-row">
+          <span id="hud-weapon" style="color:#fbbf24">ПМ</span>
+          <span id="hud-ammo">12/12</span>
+        </div>
+        <div class="hud-row" style="margin-top:2px;color:#94a3b8">
+          <span id="hud-armor">Броня: 0</span>
+          <span id="hud-loot">Лут: $0</span>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn" id="extractBtn">Эвакуация</button>
-        <button class="btn" id="exitRaidBtn">В лобби</button>
+
+      <div class="hud-center">
+        <div class="timer-pill" id="hud-timer">03:00</div>
+        <div class="boss-bar-wrap" id="boss-bar-wrap">
+          <div class="hud-row"><span style="color:#fca5a5;font-weight:800">БОСС</span><span id="boss-hp-txt">300/300</span></div>
+          <div class="boss-track"><div class="boss-fill" id="boss-hp-bar"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <canvas id="minimap" width="72" height="72"></canvas>
+        <button class="hud-exit-btn" type="button" onclick="window.exitToLobby(false)">В ЛОББИ</button>
       </div>
     </div>
-    <div class="controls">
-      <div class="stick-zone" id="stickZone">
-        <div class="stick-knob" id="stickKnob"></div>
+
+    <div id="evac-banner">ЗОНА ЭВАКУАЦИИ: <span id="evac-sec">5</span>с</div>
+
+    <div id="joy-base">
+      <div id="joy-knob"></div>
+    </div>
+
+    <div class="controls-right">
+      <div class="action-col">
+        <button id="btn-loot" class="ctrl-btn loot" type="button" onclick="window.extractNow()">ЭВАК</button>
+        <button id="btn-reload" class="ctrl-btn" type="button" onclick="window.reloadWeapon()">R</button>
+        <button id="btn-med" class="ctrl-btn med" type="button" onclick="window.useMed()">+<span id="med-count">2</span></button>
       </div>
-      <button class="fire-btn" id="fireBtn">ОГОНЬ</button>
+      <button id="btn-fire" type="button" aria-label="Огонь">🔥</button>
     </div>
   </section>
 
-  <div id="err-box"></div>
+  <!-- ================= РЕЗУЛЬТАТ ================= -->
+  <section id="screen-result" class="screen">
+    <div class="result-box">
+      <h2 id="res-title" style="margin:0 0 6px;color:#34d399">ЭВАКУАЦИЯ</h2>
+      <div class="result-stats">
+        <div><span>Трофеи</span><b id="res-loot">$0</b></div>
+        <div><span>Опыт</span><b id="res-xp">+0</b></div>
+        <div><span>Статус</span><b id="res-status">Успешно</b></div>
+      </div>
+      <button class="btn-play" type="button" onclick="window.exitToLobby(true)">ВЕРНУТЬСЯ В ЛОББИ</button>
+    </div>
+  </section>
 
   <script>
     (function () {
-      const errBox = document.getElementById('err-box');
+      const dbg = document.getElementById('debug-err');
       window.addEventListener('error', (e) => {
-        errBox.style.display = 'block';
-        errBox.textContent = 'JS ERROR: ' + (e.message || e.type);
+        dbg.style.display = 'block';
+        dbg.textContent = 'JS ERR: ' + (e.message || e.type);
       });
 
-      const MAPS = [
-        { id: 'tunnel', name: 'Тоннель', desc: 'Лёгкий вход, боты + мини-босс', botCount: 3, bossHp: 220, rewardMult: 1.0 },
-        { id: 'depot', name: 'Депо', desc: 'Средний риск, плотный огонь', botCount: 5, bossHp: 380, rewardMult: 1.45 },
-        { id: 'reactor', name: 'Реактор', desc: 'Жёсткий босс и жирный лут', botCount: 7, bossHp: 600, rewardMult: 2.0 }
-      ];
-
-      const SHOP_ITEMS = [
-        { id: 'ak', name: 'АК-74М', rarity: 'rare', price: 1800, dmg: 26, rate: 190 },
-        { id: 'vss', name: 'ВСС Винторез', rarity: 'epic', price: 3600, dmg: 42, rate: 260 },
-        { id: 'med', name: 'Аптечка', rarity: 'common', price: 400, heal: 45 }
-      ];
-
-      const CASES = [
-        { id: 'crate_low', name: 'Армейский кейс', rarity: 'rare', price: 900, pool: [
-          { name: 'Глушитель', rarity: 'rare', value: 1100 },
-          { name: 'Бронеплита', rarity: 'epic', value: 2100 },
-          { name: 'Патроны', rarity: 'common', value: 550 }
-        ]},
-        { id: 'crate_high', name: 'Кейс Метро', rarity: 'legendary', price: 2500, pool: [
-          { name: 'Чип Босса', rarity: 'legendary', value: 5200 },
-          { name: 'ВСС Винторез', rarity: 'epic', value: 3600 },
-          { name: 'АК-74М', rarity: 'rare', value: 1800 }
-        ]}
-      ];
-
-      const state = {
-        cash: 2500,
-        mapId: 'tunnel',
-        weapon: { id: 'pm', name: 'ПМ', dmg: 16, rate: 300 },
-        inventory: [
-          { id: 'pm', name: 'ПМ', rarity: 'common', value: 300, equipDmg: 16, equipRate: 300 },
-          { id: 'med', name: 'Аптечка', rarity: 'common', value: 400, heal: 45 }
-        ]
-      };
-
-      const lobbyScreen = document.getElementById('lobbyScreen');
-      const raidScreen = document.getElementById('raidScreen');
-      const lobbyLog = document.getElementById('lobbyLog');
-      const canvas = document.getElementById('gameCanvas');
-      const ctx = canvas.getContext('2d');
-
-      function log(msg) {
-        lobbyLog.textContent = msg;
-      }
-
-      function renderTopbar() {
-        const m = MAPS.find(x => x.id === state.mapId) || MAPS[0];
-        document.getElementById('cashPill').textContent = '₽ ' + state.cash;
+  ent.getElementById('cashPill').textContent = '₽ ' + state.cash;
         document.getElementById('mapPill').textContent = 'Карта: ' + m.name;
         document.getElementById('weaponPill').textContent = 'Оружие: ' + state.weapon.name;
       }
